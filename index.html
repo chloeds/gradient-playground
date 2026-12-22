@@ -439,8 +439,20 @@ $('#random').onclick=()=>{
   syncAll();reseed();
 };
 $('#copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(JSON.stringify(state,null,2));toast('Settings copied')}catch(e){toast('Copy blocked, open console')}
+  const txt=JSON.stringify(state,null,2);
+  let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}}
+  if(ok){toast('Settings copied')}else{showSettings(txt)}
 };
+function showSettings(txt){
+  let m=$('#settingsModal');
+  if(!m){m=document.createElement('div');m.id='settingsModal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(0,10,40,.6);display:flex;align-items:center;justify-content:center;z-index:50';
+    m.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px;width:min(460px,90vw)"><b style="color:#001d6e">Copy these settings</b><p style="color:#5b6784;margin:4px 0 8px;font-size:12px">Your browser blocked the copy button. Select all (Cmd/Ctrl+A) and copy (Cmd/Ctrl+C).</p><textarea readonly style="width:100%;height:260px;font:12px/1.4 ui-monospace,Menlo,monospace;border:1px solid #e3e8f2;border-radius:8px;padding:8px"></textarea><div style="text-align:right;margin-top:10px"><button class="btn" style="flex:none;width:auto;padding:8px 16px">Close</button></div></div>';
+    document.body.appendChild(m);m.querySelector('button').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()}}
+  const ta=m.querySelector('textarea');ta.value=txt;ta.focus();ta.select();
+}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)}
 const togglePanel=()=>document.body.classList.toggle('hidepanel');
 $('#showPanel').onclick=togglePanel;
